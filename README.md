@@ -1,3 +1,5 @@
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25663636.svg)](https://doi.org/10.5281/zenodo.25663636)
+
 > **Author:** openthenis (Independent Researcher)  
 > **Date:** 2026-12-26 (UTC+8) | **License:** CC BY 4.0  
 > **Note:** Conceptual & topological modeling based on first-principles geometry and public neuroanatomical constants. Open for empirical validation.
