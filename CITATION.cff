@@ -7,7 +7,7 @@ doi: 10.5281/zenodo.25663636
 date-released: 2026-12-26
 version: 0.1.0
 license: CC-BY-4.0
-url: "https://github.com"
+url: "https://github.com/openthenis/cortical-hexagonal-topology"
 keywords:
   - computational-neuroscience
   - neuromorphic-computing
