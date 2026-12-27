@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use or reference this theoretical architecture, please cite it using the metadata below."
+title: "Human Cortical System Architecture: Discrete Hexagonal Lattice, Spherical Bipolar Projection, and Surprisal-Gated Global Workspace"
+authors:
+  - alias: "openthenis"
+doi: 10.5281/zenodo.25663636
+date-released: 2026-12-26
+version: 0.1.0
+license: CC-BY-4.0
+url: "https://github.com"
+keywords:
+  - computational-neuroscience
+  - neuromorphic-computing
+  - hexagonal-lattice
+  - global-workspace-theory
+  - mixture-of-experts
