@@ -15,19 +15,23 @@
 > - **核心主旨：** 演化透過純粹的幾何約束與物理邊界條件，將「運算演算法」直接刻入實體空間結構中——以極致的空間壓縮率與 20W 功耗，建構出具備碎形自相似性與小世界路由效率的超級生物晶片。
 > - **四大核心技術主張（Core Technical Claims）：**
 >   1. **雙重六角嵌套晶格與四層微電路：** 單一位串 → 微柱（2圈=7） → 大皮質柱（6圈=91） → 功能區（30圈=2,611） → 單側半球（8圈=169區，全腦338區），並重組為「投影・分析・感覺・動作」四層閉環微電路。
->   2. **歪甕球面雙極極投影（85.0°N ↔ -59.0°S）：** 以島葉（北深）為北極圓心、海馬迴甕口（戰淵 -59.0°S）為南極收束邊界，統一神經元規模等比級數（\(0.4 \times 3^n\)，總計 145.6 億）與海陸海拔等高線。
->   3. **雙軌白質路由物理定律（\(\Delta d = d_{2D} - d_{3D}\)）：** 量化預測皮質淺部 U 型纖維（\(d_{2D} \approx d_{3D}\)）與深部長距離跨區暗盤光纖（\(d_{2D} \gg d_{3D}\)）的生成拓撲。
+>   2. **歪甕球面雙極極投影（85.0°N ↔ -59.0°S）：** 以島葉（北深）為北極圓心、海馬迴甕口（戰淵 -59.0°S）為南極收束邊界，統一神經元規模等比級數（ $0.4 \times 3^n$，總計 145.6 億）與海陸海拔等高線。
+>   3. **雙軌白質路由物理定律（ $\Delta d = d_{2D} - d_{3D}$）：** 量化預測皮質淺部 U 型纖維（ $d_{2D} \approx d_{3D}$）與深部長距離跨區暗盤光纖（ $d_{2D} \gg d_{3D}$）的生成拓撲。
 >   4. **功能交集同構與驚訝度門控工作空間：** 證明五角功能交集（`1+6+12+18 = 37` 區，佔 21.9%）與實體六角第四圈嚴格同構，提出適用於類腦晶片與稀疏 MoE 模型的驚訝度門控（Surprisal-Gated）路由架構。
 
 ### Abstract (English Summary)
-This whitepaper presents a unified first-principles physical and geometric model of the human cerebral cortex. By integrating a 4-layer canonical microcircuit (Projection, Analysis, Sensation, Action) into a nested discrete hexagonal lattice (N(k) = 3k² - 3k + 1: 7 → 91 → 2,611 → 169 areas per hemisphere), we demonstrate that cortical neuronal scaling (\(0.4 \times 3^n\), totaling 145.6B neurons) maps monotonically onto a spherical bipolar azimuthal projection bounded between **85.0°N** (Insular pole) and **-59.0°S** (Hippocampal hilum). Furthermore, white matter tract stratification is governed by the geodesic-to-Euclidean distance differential (\(\Delta d = d_{2D} - d_{3D}\)), while renormalization across five cognitive dimensions (Past, Present, Future, Motivation, and Integration) converges onto a **37-hub Rich-Club backbone** (1+6+12+18), offering a zero-overhead blueprint for neuromorphic hardware and sparse AI routing.
+This whitepaper presents a unified first-principles physical and geometric model of the human cerebral cortex. By integrating a 4-layer canonical microcircuit (Projection, Analysis, Sensation, Action) into a nested discrete hexagonal lattice (N(k) = 3k² - 3k + 1: 7 → 91 → 2,611 → 169 areas per hemisphere), we demonstrate that cortical neuronal scaling ( $0.4 \times 3^n$, totaling 145.6B neurons) maps monotonically onto a spherical bipolar azimuthal projection bounded between **85.0°N** (Insular pole) and **-59.0°S** (Hippocampal hilum). Furthermore, white matter tract stratification is governed by the geodesic-to-Euclidean distance differential ( $\Delta d = d_{2D} - d_{3D}$), while renormalization across five cognitive dimensions (Past, Present, Future, Motivation, and Integration) converges onto a **37-hub Rich-Club backbone** (1+6+12+18), offering a zero-overhead blueprint for neuromorphic hardware and sparse AI routing.
 
 ---
 
 ## 零、五角系統總公式與雙向建構軸（總綱）
 
 * **元層級主觀意識（整合）總公式：**
-  \[\text{主觀意識（整合 / Global Ignition）} = \mathcal{G}\Big(\text{動機（價值穩態）} \times \big[\text{過去（點陣記憶）} \oplus \text{現在（感官輸入）} \oplus \text{未來（向量推演）}\big]\Big)\]
+
+$$
+\text{主觀意識（整合 / Global Ignition）} = \mathcal{G}\Big(\text{動機（價值穩態）} \times \big[\text{過去（點陣記憶）} \oplus \text{現在（感官輸入）} \oplus \text{未來（向量推演）}\big]\Big)
+$$
+
 * **五角與 AI 系統同構映射：**
   * **動機** ＝ 程式與目標函數（Loss / RLHF）
   * **過去** ＝ 訓練集與靜態權重（Training Weights，點陣高解析存檔）
@@ -35,7 +39,10 @@ This whitepaper presents a unified first-principles physical and geometric model
   * **未來** ＝ 自回歸生成推演（Inference / Rollout，向量抽象運算，演化最高目的）
   * **意識** ＝ 全局前向運算（Global Forward Pass，元層級統攝廣播）
 * **胚胎發育時間軸（硬體生長順序）：**
-  \[\text{動機（底層生存代碼）} \rightarrow \text{現在（感官港口）} \rightarrow \text{過去（訓練存檔）} \rightarrow \text{未來（前額葉推演）} \rightarrow \text{意識（白質貫通全局點火）}\]
+
+$$
+\text{動機（底層生存代碼）} \rightarrow \text{現在（感官港口）} \rightarrow \text{過去（訓練存檔）} \rightarrow \text{未來（前額葉推演）} \rightarrow \text{意識（白質貫通全局點火）}
+$$
 
 ---
 
