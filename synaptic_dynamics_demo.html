@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>Cortical Hexagonal Topology: Synaptic Turnover & Replay Guard Demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0f1117; color: #e2e8f0; padding: 16px; margin: 0; }
+  header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2a2f3d; padding-bottom: 10px; margin-bottom: 14px; }
+  h1 { font-size: 1.08rem; color: #38bdf8; margin: 0; }
+  .badge { font-size: 0.75rem; background: #1e293b; color: #94a3b8; padding: 4px 10px; border-radius: 12px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; background: #181b24; padding: 10px; border-radius: 8px; border: 1px solid #2a2f3d; margin-bottom: 14px; align-items: center; }
+  button { background: #2563eb; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; }
+  button.sec { background: #334155; } button.warn { background: #d97706; } button.danger { background: #dc2626; }
+  .status-bar { margin-left: auto; display: flex; gap: 12px; align-items: center; font-size: 0.82rem; font-weight: 600; }
+  .guard-ok { color: #10b981; background: #064e3b; padding: 4px 10px; border-radius: 6px; }
+  .guard-lock { color: #fca5a5; background: #7f1d1d; padding: 4px 10px; border-radius: 6px; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+  .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; }
+  @media (max-width: 850px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: #181b24; border: 1px solid #2a2f3d; border-radius: 8px; padding: 12px; }
+  .ctitle { font-size: 0.88rem; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  canvas { width: 100%; background: #0b0d12; border-radius: 6px; border: 1px solid #222632; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.72rem; margin-top: 8px; color: #8b95a5; }
+  .dot { width: 9px; height: 9px; display: inline-block; margin-right: 4px; border-radius: 2px; }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .mbox { background: #12151d; padding: 7px 9px; border-radius: 6px; border: 1px solid #232836; }
+  .mlabel { font-size: 0.7rem; color: #8b95a5; }
+  .mval { font-size: 1rem; font-weight: 700; margin-top: 2px; }
+  .log { margin-top: 10px; background: #0b0d12; border: 1px solid #222632; border-radius: 6px; padding: 8px; height: 105px; overflow-y: auto; font-family: monospace; font-size: 0.74rem; color: #94a3b8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>皮質突觸生滅與重播保護鎖概念驗證（Synaptic Turnover & Replay Guard Demo）</h1>
+  <span class="badge">Ternary W1.58 | Dual-Mirror Matrix | 37-Hub Rich-Club Guard</span>
+</header>
+<div class="controls">
+  <button id="btnToggle">⏸ 暫停演化</button>
+  <button id="btnGrowth" class="sec">1. 成長期 (新知識湧入)</button>
+  <button id="btnSteady" class="sec">2. 成熟穩態 (平衡代謝)</button>
+  <button id="btnReview" class="warn">3. 舊任務複習 (原地復活)</button>
+  <button id="btnAging" class="danger">4. 停止刺激 (模擬老化)</button>
+  <button id="btnReset" class="sec">重置沙盒</button>
+  <div class="status-bar">
+    <span id="guardBadge" class="guard-ok">🟢 重播鎖：解除 (允許新輸入)</span>
+    <span id="phaseText" style="color:#fbbf24">模式：1. 成長期</span>
+  </div>
+</div>
+<div class="grid">
+  <div class="card">
+    <div class="ctitle"><span>算力矩陣 W[u][v] ↔ 演化序列矩陣 M[u][v] 雙鏡像通道 (40×25 = 1,000)</span><span id="tickTxt" style="color:#8b95a5;font-size:0.75rem">Tick: 0s</span></div>
+    <canvas id="mCanvas" width="520" height="320"></canvas>
+    <div class="legend">
+      <span><i class="dot" style="background:#8b5cf6"></i>37強權核心骨幹 (21.9%)</span>
+      <span><i class="dot" style="background:#10b981"></i>活躍增強 (+1)</span>
+      <span><i class="dot" style="background:#f43f5e"></i>活躍抑制 (-1)</span>
+      <span><i class="dot" style="background:#f59e0b"></i>偽權重空位 (0/待覆蓋)</span>
+      <span><i class="dot" style="background:#1e222d"></i>未分配 (NULL)</span>
+    </div>
+    <div class="log" id="sysLog"></div>
+  </div>
+  <div class="card">
+    <div class="ctitle"><span>五大動力學觀察指標（對比靜態線性補零基準組）</span></div>
+    <div class="metrics">
+      <div class="mbox"><div class="mlabel">有效活躍路徑 (W ≠ 0)</div><div class="mval" style="color:#10b981" id="mActive">0 / 1000</div></div>
+      <div class="mbox"><div class="mlabel">全腦偽權重空位佔比</div><div class="mval" style="color:#f59e0b" id="mTomb">0.0%</div></div>
+      <div class="mbox"><div class="mlabel">原地復活總次數</div><div class="mval" style="color:#38bdf8" id="mRevive">0 次</div></div>
+      <div class="mbox"><div class="mlabel">預備池雜訊攔截率</div><div class="mval" style="color:#c084fc" id="mFilter">100.0%</div></div>
+      <div class="mbox"><div class="mlabel">已分配骨幹存活率</div><div class="mval" style="color:#a78bfa" id="mCore">100.0%</div></div>
+      <div class="mbox"><div class="mlabel">有效算力轉化 (雙鏡像 vs 靜態補0)</div><div class="mval" style="color:#34d399" id="mDZ">0% vs 0%</div></div>
+    </div>
+    <canvas id="cCanvas" width="480" height="235"></canvas>
+    <div class="legend">
+      <span><i class="dot" style="background:#10b981"></i>雙鏡像引擎有效活躍數</span>
+      <span><i class="dot" style="background:#f59e0b"></i>偽權重空位數</span>
+      <span><i class="dot" style="background:#64748b"></i>靜態線性補0有效數 (死零陷阱對照)</span>
+    </div>
+  </div>
+</div>
+<script>
+const COLS = 40, ROWS = 25, TOTAL = 1000, CORE = 219;
+const S_NULL = 0, S_ACT = 1, S_TOMB = 2;
+let tick = 0, running = true, mode = 'GROWTH', replayGuard = false;
+let W = new Int8Array(TOTAL), M = new Array(TOTAL), prep = new Map(), archive = [];
+let st = {}, hist = { act: [], tomb: [], base: [] };
+
+function init() {
+  tick = 0; W.fill(0); prep.clear(); archive = []; replayGuard = false;
+  st = { alloc: 120, revive: 0, nCreate: 0, nBlock: 0, baseAlloc: 120, baseAct: 120 };
+  hist = { act: [], tomb: [], base: [] };
+  for (let i = 0; i < TOTAL; i++) M[i] = { state: S_NULL, isCore: i < CORE, u: -1, v: -1, S: 0, age: 0 };
+  for (let i = 0; i < 120; i++) {
+    let s = Math.random() > 0.3 ? 1 : -1;
+    setSlot(i, i * 3 + 1, i * 5 + 2, 1.8, s);
+    archive.push({ u: i * 3 + 1, v: i * 5 + 2 });
+  }
+  document.getElementById('sysLog').innerHTML = '';
+  log("系統初始化：已分配核心骨幹 120 條，雙鏡像突觸生滅引擎與 Replay Guard 就緒。");
+  render(checkMetrics());
+}
+
+function setSlot(i, u, v, S, sign) {
+  M[i].state = S_ACT; M[i].u = u; M[i].v = v; M[i].S = S; M[i].age = 0; W[i] = sign;
+}
+
+function checkMetrics() {
+  let act = 0, tomb = 0, coreAlloc = 0, coreAct = 0, coreTomb = 0;
+  for (let i = 0; i < st.alloc; i++) {
+    if (M[i].state === S_ACT) {
+      act++;
+      if (i < CORE) { coreAlloc++; coreAct++; }
+    } else if (M[i].state === S_TOMB) {
+      tomb++;
+      if (i < CORE) { coreAlloc++; coreTomb++; }
+    }
+  }
+  return {
+    act, tomb, coreAlloc, coreAct, coreTomb,
+    tombRatio: st.alloc ? tomb / st.alloc : 0,
+    coreTombRatio: coreAlloc ? coreTomb / coreAlloc : 0,
+    coreActRatio: coreAlloc ? coreAct / coreAlloc : 1.0
+  };
+}
+
+function step() {
+  tick++;
+  let mStat = checkMetrics();
+
+  if (mode === 'GROWTH') {
+    if (!replayGuard && (mStat.tombRatio > 0.60 || mStat.coreTombRatio > 0.40)) {
+      replayGuard = true;
+      log(`🔒 [Replay Guard 觸發] 全腦空位 ${(mStat.tombRatio*100).toFixed(1)}% / 已分配骨幹假死 ${(mStat.coreTombRatio*100).toFixed(1)}%，強制重播喚醒！`);
+    } else if (replayGuard && mStat.coreActRatio >= 0.85 && mStat.tombRatio <= 0.55) {
+      replayGuard = false;
+      log(`🟢 [Replay Guard 解除] 已分配骨幹活躍恢復至 ${(mStat.coreActRatio*100).toFixed(1)}%，解鎖新知識寫入！`);
+    }
+  } else {
+    replayGuard = false;
+  }
+
+  let effMode = replayGuard ? 'REVIEW' : mode;
+  let sigB = 18, noiB = 12, bTh = 0.95, dec = 0.04, dTh = 0.25;
+  if (effMode === 'STEADY') { sigB = 12; noiB = 12; bTh = 1.35; dec = 0.08; }
+  else if (effMode === 'REVIEW') { sigB = 16; noiB = 6; bTh = 1.0; dec = 0.05; }
+  else if (effMode === 'AGING') { sigB = 1; noiB = 4; bTh = 1.5; dec = 0.11; }
+
+  if (effMode === 'GROWTH' && st.baseAlloc < TOTAL) {
+    let add = Math.min(8, TOTAL - st.baseAlloc);
+    st.baseAlloc += add; st.baseAct += add * 0.32;
+  } else if (effMode === 'AGING') st.baseAct = Math.max(50, st.baseAct * 0.992);
+
+  let evs = [];
+  for (let i = 0; i < sigB; i++) {
+    if (effMode === 'REVIEW' && archive.length && Math.random() < 0.80) {
+      let p = archive[Math.floor(Math.random() * archive.length)];
+      evs.push({ u: p.u, v: p.v, sig: true, surp: 1.45 });
+    } else {
+      let b = ((tick >> 3) * 17 + i * 13) % 450;
+      evs.push({ u: b, v: b + 7, sig: true, surp: 1.2 });
+    }
+  }
+  for (let i = 0; i < noiB; i++) evs.push({ u: 1000 + Math.floor(Math.random() * 9000), v: 1000 + Math.floor(Math.random() * 9000), sig: false, surp: 0.5 });
+
+  for (let e of evs) {
+    let idx = -1;
+    for (let i = 0; i < st.alloc; i++) if (M[i].u === e.u && M[i].v === e.v) { idx = i; break; }
+    if (idx !== -1) {
+      if (M[idx].state === S_ACT) M[idx].S = Math.min(2.5, M[idx].S + 0.35 * e.surp);
+      else if (M[idx].state === S_TOMB) {
+        M[idx].S += 0.55 * e.surp;
+        if (M[idx].S >= bTh * 0.8) {
+          M[idx].state = S_ACT; M[idx].age = 0; W[idx] = Math.random() > 0.3 ? 1 : -1; st.revive++;
+          if (st.revive % 25 === 1) log(`[原地復活] 槽位 #${idx} (${e.u}→${e.v}) 未被覆蓋前再激活！`);
+        }
+      }
+      continue;
+    }
+    if (replayGuard) continue;
+
+    let k = `${e.u}-${e.v}`;
+    if (!prep.has(k)) { prep.set(k, { u: e.u, v: e.v, S: 0.4 * e.surp, sig: e.sig }); if (!e.sig) st.nCreate++; }
+    else {
+      let it = prep.get(k); it.S += 0.45 * e.surp;
+      if (it.S >= bTh) { prep.delete(k); promote(it); }
+    }
+  }
+
+  for (let [k, it] of prep.entries()) {
+    it.S -= 0.18;
+    if (it.S <= 0) { prep.delete(k); if (!it.sig) st.nBlock++; }
+  }
+
+  for (let i = 0; i < st.alloc; i++) {
+    let c = M[i];
+    if (c.state === S_ACT) {
+      c.S -= c.isCore ? dec * 0.15 : dec;
+      if (c.S < dTh) { c.state = S_TOMB; c.age = 1; W[i] = 0; }
+    } else if (c.state === S_TOMB) {
+      c.age++; c.S = Math.max(0, c.S - 0.01);
+    }
+  }
+
+  let postStat = checkMetrics();
+  hist.act.push(postStat.act); hist.tomb.push(postStat.tomb); hist.base.push(Math.round(st.baseAct));
+  if (hist.act.length > 120) { hist.act.shift(); hist.tomb.shift(); hist.base.shift(); }
+  render(postStat);
+}
+
+function promote(it) {
+  let sign = Math.random() > 0.3 ? 1 : -1, best = -1, maxA = -1;
+  for (let i = CORE; i < st.alloc; i++) if (M[i].state === S_TOMB && M[i].age > maxA) { maxA = M[i].age; best = i; }
+  if (best !== -1) setSlot(best, it.u, it.v, 1.3, sign);
+  else if (st.alloc < TOTAL) {
+    let idx = st.alloc++; setSlot(idx, it.u, it.v, 1.3, sign);
+    if (archive.length < 300) archive.push({ u: it.u, v: it.v });
+  }
+}
+
+const mCtx = document.getElementById('mCanvas').getContext('2d');
+const cCtx = document.getElementById('cCanvas').getContext('2d');
+
+function render(mStat) {
+  mCtx.clearRect(0, 0, 520, 320);
+  const cw = 520 / COLS, ch = 320 / ROWS;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      let i = r * COLS + c, cell = M[i], col = '#1e222d';
+      if (cell.state === S_ACT) col = cell.isCore ? '#8b5cf6' : (W[i] > 0 ? '#10b981' : '#f43f5e');
+      else if (cell.state === S_TOMB) col = '#f59e0b';
+      mCtx.fillStyle = col; mCtx.fillRect(c * cw + 1, r * ch + 1, cw - 2, ch - 2);
+    }
+  }
+  cCtx.clearRect(0, 0, 480, 235);
+  if (hist.act.length > 1) {
+    const line = (arr, col) => {
+      cCtx.beginPath(); cCtx.strokeStyle = col; cCtx.lineWidth = 2;
+      arr.forEach((v, i) => { let x = (i / 119) * 480, y = 225 - (v / TOTAL) * 215; i === 0 ? cCtx.moveTo(x, y) : cCtx.lineTo(x, y); });
+      cCtx.stroke();
+    };
+    line(hist.base, '#64748b'); line(hist.tomb, '#f59e0b'); line(hist.act, '#10b981');
+  }
+  const gBadge = document.getElementById('guardBadge');
+  if (replayGuard) {
+    gBadge.className = 'guard-lock'; gBadge.textContent = '🔒 重播鎖：強制喚醒中 (禁寫新輸入)';
+  } else {
+    gBadge.className = 'guard-ok'; gBadge.textContent = '🟢 重播鎖：解除 (允許新輸入)';
+  }
+  document.getElementById('tickTxt').textContent = `Tick: ${tick}s (已分配: ${st.alloc})`;
+  document.getElementById('mActive').textContent = `${mStat.act} / ${TOTAL}`;
+  document.getElementById('mTomb').textContent = `${(mStat.tombRatio * 100).toFixed(1)}% (${mStat.tomb})`;
+  document.getElementById('mRevive').textContent = `${st.revive} 次`;
+  document.getElementById('mFilter').textContent = `${(st.nCreate ? (st.nBlock / st.nCreate) * 100 : 100).toFixed(1)}%`;
+  document.getElementById('mCore').textContent = `${(mStat.coreActRatio * 100).toFixed(1)}% (${mStat.coreAct}/${mStat.coreAlloc})`;
+  document.getElementById('mDZ').textContent = `${Math.round((mStat.act / st.alloc) * 100)}% vs ${Math.round((st.baseAct / st.baseAlloc) * 100)}%`;
+}
+
+function log(msg) {
+  const b = document.getElementById('sysLog');
+  b.innerHTML += `<div>[${tick}s] ${msg}</div>`; b.scrollTop = b.scrollHeight;
+}
+
+document.getElementById('btnToggle').onclick = function() { running = !running; this.textContent = running ? '⏸ 暫停演化' : '▶ 繼續演化'; };
+document.getElementById('btnGrowth').onclick = () => { mode = 'GROWTH'; document.getElementById('phaseText').textContent = '模式：1. 成長期'; log("請求切換至【成長期】：檢查 Replay Guard 雙重分母狀態..."); };
+document.getElementById('btnSteady').onclick = () => { mode = 'STEADY'; document.getElementById('phaseText').textContent = '模式：2. 成熟穩態'; log("切換至【成熟穩態】：收斂至全域熱力學吸引子平衡代謝。"); };
+document.getElementById('btnReview').onclick = () => { mode = 'REVIEW'; document.getElementById('phaseText').textContent = '模式：3. 舊任務複習'; log("切換至【舊任務複習】：重播早期記憶，喚醒假死空位。"); };
+document.getElementById('btnAging').onclick = () => { mode = 'AGING'; document.getElementById('phaseText').textContent = '模式：4. 停止刺激'; log("切換至【停止刺激】：模擬長休眠老化退化。"); };
+document.getElementById('btnReset').onclick = init;
+
+init();
+setInterval(() => { if (running) step(); }, 120);
+</script>
+</body>
+</html>
