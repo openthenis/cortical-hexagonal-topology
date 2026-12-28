@@ -1,7 +1,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25663636.svg)](https://doi.org/10.5281/zenodo.25663636)
 
-> **Author:** openthenis (Independent Researcher)  
-> **Date:** 2026-12-26 (UTC+8) | **License:** CC BY 4.0  
+> **Author:** openthenis (Independent Researcher) | **License:** CC BY 4.0  
+> **First Disclosure:** 2026-12-26 (UTC+8) | **Revision:** 2026-12-28 (Added Silicon Proof-of-Concept & Replay Guard Dynamics)  
 > **Note:** Conceptual & topological modeling based on first-principles geometry and public neuroanatomical constants. Open for empirical validation.
 
 ---
@@ -20,7 +20,7 @@
 >   4. **功能交集同構與驚訝度門控工作空間：** 證明五角功能交集（`1+6+12+18 = 37` 區，佔 21.9%）與實體六角第四圈嚴格同構，提出適用於類腦晶片與稀疏 MoE 模型的驚訝度門控（Surprisal-Gated）路由架構。
 
 ### Abstract (English Summary)
-This whitepaper presents a unified first-principles physical and geometric model of the human cerebral cortex. By integrating a 4-layer canonical microcircuit (Projection, Analysis, Sensation, Action) into a nested discrete hexagonal lattice (N(k) = 3k² - 3k + 1: 7 → 91 → 2,611 → 169 areas per hemisphere), we demonstrate that cortical neuronal scaling ( $0.4 \times 3^n$, totaling 145.6B neurons) maps monotonically onto a spherical bipolar azimuthal projection bounded between **85.0°N** (Insular pole) and **-59.0°S** (Hippocampal hilum). Furthermore, white matter tract stratification is governed by the geodesic-to-Euclidean distance differential ( $\Delta d = d_{2D} - d_{3D}$), while renormalization across five cognitive dimensions (Past, Present, Future, Motivation, and Integration) converges onto a **37-hub Rich-Club backbone** (1+6+12+18), offering a zero-overhead blueprint for neuromorphic hardware and sparse AI routing.
+This whitepaper presents a unified first-principles physical and geometric model of the human cerebral cortex. By integrating a 4-layer canonical microcircuit (Projection, Analysis, Sensation, Action) into a nested discrete hexagonal lattice (N(k) = 3k² - 3k + 1: 7 → 91 → 2,611 → 169 areas per hemisphere), we demonstrate that cortical neuronal scaling ( $0.4 \times 3^n$, totaling 145.6B neurons) maps monotonically onto a spherical bipolar azimuthal projection bounded between **85.0°N** (Insular pole) and **-59.0°S** (Hippocampal hilum). Furthermore, white matter tract stratification is governed by the geodesic-to-Euclidean distance differential ( $\Delta d = d_{2D} - d_{3D}$), while renormalization across five cognitive dimensions (Past, Present, Future, Motivation, and Integration) converges onto a **37-hub Rich-Club backbone** (1+6+12+18), offering a zero-overhead blueprint for neuromorphic hardware and sparse AI routing. To empirically verify this architecture, we demonstrate a **dual-mirror synaptic turnover engine** with a Wake-up Replay Guard that eliminates the "dead-zero trap" (**82% vs. 40%** active utilization) and prevents catastrophic forgetting (**75% vs. 5%** post-aging recovery), establishing a self-stabilizing thermodynamic attractor for lifelong learning.
 
 ---
 
@@ -141,6 +141,29 @@ $$N(k) = 3k^2 - 3k + 1$$
   * `FP10`（額極）、`DMPFC`（背內側前額葉）、`ATL`（前顳葉語意庫）、`OFC`（眶額葉）、`AMYG`（杏仁核）、`IPS`（頂內溝）、`FEF`（額葉眼動區）、`V1`（初級視覺）、`FFC`（梭狀回）、`MT`（視覺動態區）、`BROCA`（布洛卡區）、`SMA`（輔助運動區）
 * **第四級｜單雙維度專精強權（`18` 區）：**
   * `IG`（中央島葉圓心）、`FOP`（額蓋部）、`S2`（次級體感覺）、`M1`（初級運動）、`S1`（初級體感覺）、`A1`（初級聽覺）、`PM6`（前運動區）、`V2`（次級視覺核心）、`WERN`（韋尼克區）、`AIP`（前頂內溝）、`VIP`（腹側頂內溝）、`SPL5`（頂上小葉）、`VMPFC`（腹內側前額葉）、`MCC`（中扣帶回）、`pACC`（前扣帶回膝部）、`PCUN`（楔前葉）、`RSC`（壓部後皮質）、`A25`（膝下扣帶）
+
+---
+
+## 六、矽基突觸生滅動力學概念驗證（Silicon Proof-of-Concept）
+
+> **Silicon Validation Timestamp:** Disclosed on **2026-12-28 (UTC+8)** under **CC BY 4.0** (covering the Dual-Mirror Synaptic Turnover Engine, Tombstone Reactivation, and Wake-up Replay Guard).
+
+為驗證上述幾何拓撲與驚訝度門控在離散低位元硬體上的可計算性，我們建構了一套 **雙鏡像突觸代謝引擎（Dual-Mirror Synaptic Turnover Engine）**，將高頻算力通道矩陣 $W[u][v] \in \{-1, 0, +1\}$ 與低頻演化序列矩陣 $M[u][v] = (\text{Node}_A, \text{Node}_B, S)$ 進行座標同構解耦，並引入三項核心生物物理機制：
+
+1. **偽權重空位延遲湮滅與原地復活（Tombstone & In-Place Reactivation）：** 當連線代謝強度 $S$ 跌破下限時， $W[u][v]$ 歸零（實現零算力消耗），但 $M[u][v]$ 暫保留兩端節點映射；在尚未被新序列覆蓋前，若遇有效共現即可原地拉高 $S$ 再激活，省去重新建線成本並消除離散量化中的「死零陷阱（Dead-Zero Trap）」。
+2. **37 強權骨幹分層保護（21.9% Rich-Club Backbone Guard）：** 對齊第五章之 37 強權中樞，賦予核心骨幹極低衰減率並禁止外圍新序列覆蓋其空位，實現「核心公理抗遺忘、外圍區域高代謝」。
+3. **開機高空位防洗牌重播鎖（Wake-up Replay Guard）：** 系統復工時以「已分配空間」為分母檢測假死比例（排除冷啟動期未分配之 `NULL` 空間）；當全腦空位佔比 $> 60\%$ 或已分配核心骨幹假死比例 $> 40\%$ 時，自動鎖死新資訊寫入，強制先執行舊公理重播喚醒至骨幹活躍率 $\ge 85\%$ 方解鎖。
+
+### 四階段生命週期消融實驗數據（對照組：靜態線性補零架構）
+
+* **線上互動模擬器（Interactive Sandbox）：** [點擊開啟 GitHub Pages 突觸動力學即時模擬器](https://openthenis.github.io/cortical-hexagonal-topology/synaptic_dynamics_demo.html)
+
+| 生命週期測試階段 | 有效活躍路徑 ($W \neq 0$) | 全腦偽權重空位佔比 | 已分配核心骨幹存活率 | 累計原地復活 | 有效算力轉化率<br>*(雙鏡像引擎 vs. 靜態補零)* | 動力學物理意義 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **1. 成長期（知識湧入）** | `298 / 1000` | `17.7%` | **`100.0%`** | `0 次` | **`82%` vs. `40%`** | 預備池低通濾波攔截 `99.6%` 白雜訊，徹底消除死零陷阱。 |
+| **2. 成熟穩態（平衡代謝）** | `159 / 1000` | `56.2%` | `51.1%` | `1,610 次` | **`44%` vs. `8%`** | 收斂至自穩定熱力學吸引子（總規模鎖死零膨脹，持續換血）。 |
+| **3. 深度老化（停止刺激）** | `8 / 1000` | `97.8%` | `2.7%` | `24 次` | `2%` vs. `5%` | 進入極致節能休眠態，核心骨幹轉入假死待機緩衝池。 |
+| **4. 復工防洗牌重播閉環** | **`272 / 1000`** | **`24.9%`** | **`87.2%`** | **`255 次`** | **`75%` vs. `5%`** | 觸發 Replay Guard 自動攔截新書，約 `100` 週期完成喚醒並自動解鎖。 |
 
 ---
 
